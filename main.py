@@ -44,10 +44,18 @@ class IWCore:
 
 CORE = IWCore()
 
-# --- ASYNC TELETHON CONTROLLER ---
+# --- NON-INTERACTIVE START ---
+async def start_client_session():
+    # This will skip interactive input if session file exists
+    await client.connect()
+    if not await client.is_user_authorized():
+        print("⚠️ ACTION REQUIRED: Run this locally ONCE to generate iw_session.session")
+    else:
+        print("✅ CLIENT CONNECTED SUCCESSFULLY")
+
 def start_telethon():
     asyncio.set_event_loop(loop)
-    client.start()
+    loop.run_until_complete(start_client_session())
     loop.run_forever()
 
 threading.Thread(target=start_telethon, daemon=True).start()
@@ -74,7 +82,6 @@ def hunt_cmd(m):
     bot.send_message(m.chat.id, f"🌐 [ INFORMATION WORLD ]\nSCANNING: `{target}`")
     asyncio.run_coroutine_threadsafe(hunt_target(target, m.chat.id), loop)
 
-# --- RESPONSE & LEARNING ENGINE ---
 @bot.message_handler(func=lambda m: True)
 def brain_logic(m):
     if m.from_user.id != MASTER_ID:
@@ -88,6 +95,6 @@ def brain_logic(m):
         CORE.save()
         bot.reply_to(m, "SUCCESS: DATA SECURED.")
 
-# --- EXECUTION ---
 if __name__ == "__main__":
     bot.infinity_polling(skip_pending=True)
+    
